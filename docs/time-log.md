@@ -4,4 +4,4 @@
 
 | 日付 | 段 | 作業 | AI なしの見積もり | 実際 | 使ったもの | メモ |
 |---|---|---|---|---|---|---|
-| 2026-12-05 | 1 | Docker で PHP 7.4／Laravel 6／MySQL／Mailpit を立ち上げる（つまずき3件込み） | ? | 約30分 | Claude Code | つまずきは docs/troubles.md の 1〜3 |
+| 2026-12-05 | 1 | Docker で PHP 7.4／Laravel 6／MySQL／Mailpit を立ち上げる（つまずき3件込み） | 1日以上（8時間〜。古い版を入れようとして諦めた経験あり） | 約35分（Docker の起動待ち込み） | Claude Code | つまずきは docs/troubles.md の 1〜3 |
