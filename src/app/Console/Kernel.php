@@ -24,8 +24,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')
-        //          ->hourly();
+        $schedule->command('subscription:create-orders')->dailyAt('03:00');
+        $schedule->command('points:expire')->dailyAt('04:00');
     }
 
     /**

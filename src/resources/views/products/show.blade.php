@@ -16,6 +16,9 @@
   数量：<input type="number" name="quantity" value="1" min="1" max="10">
   <button type="submit">カートに入れる</button>
 </form>
+@if ($product->can_subscribe == 1)
+<p><a href="/subscription/{{ $product->id }}">定期コースで申し込む（10%オフ：{{ number_format(floor($product->price * 0.9)) }}円）</a></p>
+@endif
 @else
 <p style="color:#b00">在庫切れです</p>
 @endif

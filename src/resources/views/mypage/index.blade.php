@@ -2,7 +2,8 @@
 
 @section('content')
 <h1>マイページ</h1>
-<p>{{ $user->name }} 様　保有ポイント：{{ number_format($user->points) }}pt　<a href="/mypage/edit">会員情報の変更</a></p>
+<p>{{ $user->name }} 様　保有ポイント：{{ number_format($user->points) }}pt　</p>
+<p><a href="/mypage/subscriptions">定期コース</a>　<a href="/mypage/points">ポイントの履歴</a>　<a href="/mypage/edit">会員情報の変更</a></p>
 
 <h2>ご注文の履歴</h2>
 @if (count($orders) == 0)

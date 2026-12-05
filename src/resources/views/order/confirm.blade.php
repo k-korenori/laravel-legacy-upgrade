@@ -28,6 +28,10 @@
   <label>カード番号（ダミー。4000 で始まると失敗） <input type="text" name="card_number" value=""></label>
   <label><input type="radio" name="payment_method" value="cod" @if(old('payment_method') == 'cod') checked @endif> 代金引換（手数料330円）</label>
 
+  <h2>ポイント</h2>
+  <p>保有ポイント：{{ number_format($user->points) }}pt</p>
+  <label>使うポイント <input type="text" name="use_points" value="{{ old('use_points', 0) }}" style="width:80px"> pt</label>
+
   <h2>備考</h2>
   <textarea name="note" rows="3">{{ old('note') }}</textarea>
 

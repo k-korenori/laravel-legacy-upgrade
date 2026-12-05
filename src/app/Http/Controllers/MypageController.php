@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Order;
 use App\OrderItem;
+use App\PointHistory;
 
 class MypageController extends Controller
 {
@@ -29,6 +30,14 @@ class MypageController extends Controller
         }
         $items = OrderItem::where('order_id', $order->id)->get();
         return view('mypage.order', ['order' => $order, 'items' => $items]);
+    }
+
+    // ポイントの履歴
+    public function points()
+    {
+        $user = Auth::user();
+        $histories = PointHistory::where('user_id', $user->id)->orderBy('id', 'desc')->get();
+        return view('mypage.points', ['user' => $user, 'histories' => $histories]);
     }
 
     public function edit()

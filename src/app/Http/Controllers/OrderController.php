@@ -10,6 +10,7 @@ use App\Cart;
 use App\Product;
 use App\Order;
 use App\OrderItem;
+use App\PointHistory;
 use App\Mail\OrderCompleted;
 
 class OrderController extends Controller
@@ -50,6 +51,7 @@ class OrderController extends Controller
             'ship_tel' => 'required|max:20',
             'card_number' => 'required_if:payment_method,card',
             'note' => 'max:500',
+            'use_points' => 'nullable|integer',
         ]);
 
         $carts = Cart::where('user_id', $user->id)->get();
@@ -74,6 +76,19 @@ class OrderController extends Controller
         $codFee = $request->payment_method == 'cod' ? 330 : 0;
         $total = $subtotal + $shipping + $codFee;
 
+        // ポイントの利用（1pt = 1円）
+        $usePoints = (int)$request->use_points;
+        if ($usePoints > $user->points) {
+            return back()->withInput()->with('error', 'ご利用ポイントが保有ポイントを超えています');
+        }
+        if ($usePoints > $total) {
+            return back()->withInput()->with('error', 'ご利用ポイントがお支払いの合計を超えています');
+        }
+        $total = $total - $usePoints;
+
+        // 付与ポイント（商品の合計の1%）
+        $earnPoints = floor($subtotal * 0.01);
+
         // 決済（ダミー）
         if ($request->payment_method == 'card') {
             $result = $this->chargeCard($request->card_number, $total);
@@ -91,6 +106,8 @@ class OrderController extends Controller
         $order->subtotal = $subtotal;
         $order->shipping_fee = $shipping;
         $order->cod_fee = $codFee;
+        $order->points_used = $usePoints;
+        $order->points_earned = $earnPoints;
         $order->total = $total;
         $order->ship_name = $request->ship_name;
         $order->ship_zip = $request->ship_zip;
@@ -120,6 +137,27 @@ class OrderController extends Controller
         }
 
         Cart::where('user_id', $user->id)->delete();
+
+        // ポイント
+        if ($usePoints != 0) {
+            $user->points = $user->points - $usePoints;
+            $history = new PointHistory();
+            $history->user_id = $user->id;
+            $history->order_id = $order->id;
+            $history->points = -$usePoints;
+            $history->reason = '注文で利用';
+            $history->save();
+        }
+        if ($earnPoints > 0) {
+            $user->points = $user->points + $earnPoints;
+            $history = new PointHistory();
+            $history->user_id = $user->id;
+            $history->order_id = $order->id;
+            $history->points = $earnPoints;
+            $history->reason = '注文で付与';
+            $history->save();
+        }
+        $user->save();
 
         // 注文確定メール
         Mail::to($user->email)->send(new OrderCompleted($order, $items, $user));
