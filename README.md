@@ -1,0 +1,26 @@
+# laravel-legacy-upgrade
+
+架空の定期通販「ひびストア」を、**PHP 7.4／Laravel 6 のレガシー**として作り、テストで守りながら AI で最新まで段階的に上げ、コンテナにして AWS に載せるまでの記録。
+
+> 作業中（段1：レガシーの再現）。
+
+## 動かし方
+
+```bash
+docker compose up -d
+docker compose exec app composer install
+docker compose exec app php artisan migrate
+```
+
+- アプリ：http://localhost:8080
+- メール（Mailpit）：http://localhost:8025
+
+## 記録
+
+- [つまずき集](docs/troubles.md)
+- [時間の記録](docs/time-log.md)
+- [判断ログ](docs/decision-log.md)
+
+## 注意
+
+このリポジトリは学習用に、**わざとサポートの切れた版と、古い書き方**を使っています。本番で使わないでください。

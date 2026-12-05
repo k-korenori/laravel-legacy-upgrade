@@ -1,0 +1,44 @@
+services:
+  app:
+    build: ./docker/php
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: hibi
+      MYSQL_USER: hibi
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootsecret
+    ports:
+      - "33060:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # 初回の起動では、外とつながない仮のサーバーが先に立つ。
+      # localhost（ソケット）だと仮のサーバーに「準備できた」と言われるので、TCP で確かめる
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psecret", "-uhibi"]
+      interval: 5s
+      retries: 20
+
+  mail:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+volumes:
+  db-data:
