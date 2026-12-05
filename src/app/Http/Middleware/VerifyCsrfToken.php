@@ -19,6 +19,6 @@ class VerifyCsrfToken extends Middleware
      * @var array
      */
     protected $except = [
-        //
+        'cart/*', // 2020/03 LP からのカート投入のため
     ];
 }

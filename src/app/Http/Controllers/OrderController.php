@@ -1,0 +1,152 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Cart;
+use App\Product;
+use App\Order;
+use App\OrderItem;
+use App\Mail\OrderCompleted;
+
+class OrderController extends Controller
+{
+    // 注文の確認画面
+    public function confirm()
+    {
+        $user = Auth::user();
+        $carts = Cart::where('user_id', $user->id)->get();
+        if (count($carts) == 0) {
+            return redirect('/cart')->with('error', 'カートが空です');
+        }
+        $subtotal = 0;
+        foreach ($carts as $cart) {
+            $cart->product = Product::find($cart->product_id);
+            $subtotal += $cart->price * $cart->quantity;
+        }
+        $shipping = $subtotal >= 5000 ? 0 : 500;
+
+        return view('order.confirm', [
+            'user' => $user,
+            'carts' => $carts,
+            'subtotal' => $subtotal,
+            'shipping' => $shipping,
+        ]);
+    }
+
+    // 注文の確定
+    public function complete(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'payment_method' => 'required|in:card,cod',
+            'ship_name' => 'required|max:50',
+            'ship_zip' => 'required|regex:/^\d{3}-?\d{4}$/',
+            'ship_address' => 'required|max:255',
+            'ship_tel' => 'required|max:20',
+            'card_number' => 'required_if:payment_method,card',
+            'note' => 'max:500',
+        ]);
+
+        $carts = Cart::where('user_id', $user->id)->get();
+        if (count($carts) == 0) {
+            return redirect('/cart')->with('error', 'カートが空です');
+        }
+
+        // 在庫の確認
+        foreach ($carts as $cart) {
+            $product = Product::find($cart->product_id);
+            if ($product->stock < $cart->quantity) {
+                return redirect('/cart')->with('error', $product->name . ' の在庫が足りません（残り' . $product->stock . '個）');
+            }
+        }
+
+        // 金額の計算
+        $subtotal = 0;
+        foreach ($carts as $cart) {
+            $subtotal += $cart->price * $cart->quantity;
+        }
+        $shipping = $subtotal >= 5000 ? 0 : 500;
+        $codFee = $request->payment_method == 'cod' ? 330 : 0;
+        $total = $subtotal + $shipping + $codFee;
+
+        // 決済（ダミー）
+        if ($request->payment_method == 'card') {
+            $result = $this->chargeCard($request->card_number, $total);
+            if (!$result) {
+                return back()->withInput()->with('error', 'カードの決済に失敗しました');
+            }
+        }
+
+        // 受注の登録
+        $order = new Order();
+        $order->order_no = date('YmdHis') . rand(100, 999);
+        $order->user_id = $user->id;
+        $order->status = 'new';
+        $order->payment_method = $request->payment_method;
+        $order->subtotal = $subtotal;
+        $order->shipping_fee = $shipping;
+        $order->cod_fee = $codFee;
+        $order->total = $total;
+        $order->ship_name = $request->ship_name;
+        $order->ship_zip = $request->ship_zip;
+        $order->ship_address = $request->ship_address;
+        $order->ship_tel = $request->ship_tel;
+        $order->note = $request->note;
+        $order->ordered_at = date('Y-m-d H:i:s');
+        $order->save();
+
+        $items = [];
+        foreach ($carts as $cart) {
+            $product = Product::find($cart->product_id);
+
+            $item = new OrderItem();
+            $item->order_id = $order->id;
+            $item->product_id = $product->id;
+            $item->product_name = $product->name;
+            $item->price = $cart->price;
+            $item->quantity = $cart->quantity;
+            $item->amount = $cart->price * $cart->quantity;
+            $item->save();
+            $items[] = $item;
+
+            // 在庫を減らす
+            $product->stock = $product->stock - $cart->quantity;
+            $product->save();
+        }
+
+        Cart::where('user_id', $user->id)->delete();
+
+        // 注文確定メール
+        Mail::to($user->email)->send(new OrderCompleted($order, $items, $user));
+
+        return redirect('/order/thanks')->with('order_no', $order->order_no);
+    }
+
+    public function thanks()
+    {
+        if (!session('order_no')) {
+            return redirect('/');
+        }
+        return view('order.thanks', ['order_no' => session('order_no')]);
+    }
+
+    // カード決済（ダミー。本番は決済代行の API を呼ぶ想定）
+    private function chargeCard($cardNumber, $amount)
+    {
+        $merchantId = 'hibi-store-01';
+        $apiSecret = 'hbpay_live_9f3k2LmQx7Vw4Rt8Zp1N';
+
+        Log::info('カード決済', ['merchant' => $merchantId, 'amount' => $amount, 'secret' => substr($apiSecret, 0, 4)]);
+
+        // 4000 で始まる番号は失敗にする（テスト用）
+        if (strpos($cardNumber, '4000') === 0) {
+            return false;
+        }
+        return true;
+    }
+}
