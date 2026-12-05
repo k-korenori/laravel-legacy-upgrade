@@ -37,3 +37,23 @@ Route::middleware('auth')->group(function () {
     Route::post('/order/complete', 'OrderController@complete');
     Route::get('/order/thanks', 'OrderController@thanks');
 });
+
+// 管理画面
+Route::get('/admin/login', 'Admin\LoginController@showLogin');
+Route::post('/admin/login', 'Admin\LoginController@login');
+Route::post('/admin/logout', 'Admin\LoginController@logout');
+Route::get('/admin/orders/csv', 'Admin\OrderController@csv');
+
+Route::middleware('auth:admin')->prefix('admin')->group(function () {
+    Route::get('/', function () {
+        return redirect('/admin/orders');
+    });
+    Route::get('/orders', 'Admin\OrderController@index');
+    Route::get('/orders/{id}', 'Admin\OrderController@show');
+    Route::post('/orders/{id}/status', 'Admin\OrderController@updateStatus');
+
+    Route::get('/customers', 'Admin\CustomerController@index');
+    Route::get('/customers/{id}', 'Admin\CustomerController@show');
+    Route::post('/subscriptions/{id}', 'Admin\CustomerController@updateSubscription');
+    Route::get('/subscriptions/{id}/cancel', 'Admin\CustomerController@cancelSubscription');
+});
