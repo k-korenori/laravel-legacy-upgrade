@@ -74,6 +74,10 @@ class SubscriptionController extends Controller
         $codFee = $request->payment_method == 'cod' ? 330 : 0;
         $total = $subtotal + $shipping + $codFee;
         $earnPoints = floor($subtotal * 0.01);
+        // 2022/07 ポイント2倍デー（定期の申し込みも対象）
+        if (in_array(date('j'), [5, 15, 25])) {
+            $earnPoints = $earnPoints * 2;
+        }
 
         // 決済（ダミー）
         if ($request->payment_method == 'card') {

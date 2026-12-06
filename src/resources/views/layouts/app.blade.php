@@ -37,6 +37,7 @@ input[type=text], input[type=email], input[type=password], textarea { width: 300
     @endif
   </div>
 </header>
+<div id="point-day" style="display:none;background:#e0563a;color:#fff;text-align:center;padding:4px">今日はポイント2倍デー！（毎月5・15・25日）</div>
 <main>
   @if (session('message'))<div class="message">{{ session('message') }}</div>@endif
   @if (session('error'))<div class="error">{{ session('error') }}</div>@endif

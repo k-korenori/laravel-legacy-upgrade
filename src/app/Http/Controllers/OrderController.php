@@ -100,6 +100,10 @@ class OrderController extends Controller
 
         // 付与ポイント（商品の合計の1%）
         $earnPoints = floor($subtotal * 0.01);
+        // 2022/07 ポイント2倍デー（毎月5・15・25日）
+        if (in_array(date('j'), [5, 15, 25])) {
+            $earnPoints = $earnPoints * 2;
+        }
 
         // 決済（ダミー）
         if ($request->payment_method == 'card') {
