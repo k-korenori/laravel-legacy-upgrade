@@ -136,6 +136,40 @@ class OrderController extends Controller
             $product->save();
         }
 
+        // ===== 2020/04 春の青汁キャンペーン（おまけ：シェイカー） 担当:田中 =====
+        // $campaignStart = '2020-04-01 00:00:00';
+        // $campaignEnd = '2020-05-31 23:59:59';
+        $campaignStart = '2020-04-01 00:00:00';
+        $campaignEnd = '2099-12-31 23:59:59'; // 2020/06 好評につき延長（終了日未定）
+        $now = date('Y-m-d H:i:s');
+        if ($now >= $campaignStart && $now <= $campaignEnd) {
+            $hasTarget = false;
+            foreach ($carts as $cart) {
+                // 対象：青汁(1)・乳酸菌(3)
+                if ($cart->product_id == 1 || $cart->product_id == 3) {
+                    $hasTarget = true;
+                }
+            }
+            if ($hasTarget) {
+                $gift = Product::find(5); // シェイカー
+                if ($gift->stock > 0) {
+                    $item = new OrderItem();
+                    $item->order_id = $order->id;
+                    $item->product_id = $gift->id;
+                    $item->product_name = '【おまけ】' . $gift->name;
+                    $item->price = 0;
+                    $item->quantity = 1;
+                    $item->amount = 0;
+                    $item->save();
+                    $items[] = $item;
+
+                    $gift->stock = $gift->stock - 1;
+                    $gift->save();
+                }
+            }
+        }
+        // ===== 春の青汁キャンペーン ここまで =====
+
         Cart::where('user_id', $user->id)->delete();
 
         // ポイント

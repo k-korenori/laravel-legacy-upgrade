@@ -16,7 +16,11 @@ th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
 .product { border: 1px solid #ddd; padding: 12px; width: 260px; }
 label { display: block; margin-top: 8px; }
 input[type=text], input[type=email], input[type=password], textarea { width: 300px; padding: 4px; }
+.campaign { background: #fff4d6; border: 1px solid #e0b84a; padding: 8px; margin-bottom: 12px; }
+.badge { background: #e0563a; color: #fff; padding: 1px 6px; font-size: 12px; }
 </style>
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+<script src="/js/common.js"></script>
 </head>
 <body>
 <header>
@@ -41,5 +45,6 @@ input[type=text], input[type=email], input[type=password], textarea { width: 300
   @endif
   @yield('content')
 </main>
+@yield('script')
 </body>
 </html>

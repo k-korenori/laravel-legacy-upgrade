@@ -23,7 +23,21 @@ class CartController extends Controller
             $shipping = 0;
         }
 
+        // 2020/04 春の青汁キャンペーン（OrderController と合わせること！）
+        $campaign = false;
+        $campaignGift = false;
+        if (date('Y-m-d H:i:s') >= '2020-04-01 00:00:00' && date('Y-m-d H:i:s') <= '2099-12-31 23:59:59') {
+            $campaign = true;
+            foreach ($carts as $cart) {
+                if ($cart->product_id == 1 || $cart->product_id == 3) {
+                    $campaignGift = true;
+                }
+            }
+        }
+
         return view('cart.index', [
+            'campaign' => $campaign,
+            'campaignGift' => $campaignGift,
             'carts' => $carts,
             'subtotal' => $subtotal,
             'shipping' => $shipping,

@@ -3,7 +3,9 @@
 @section('title', $product->name . '｜ひびストア')
 
 @section('content')
-<h1>{{ $product->name }}</h1>
+<h1>{{ $product->name }}
+@if ($product->id == 1 || $product->id == 3)<span class="badge">春のキャンペーン対象</span>@endif
+</h1>
 <p>商品コード：{{ $product->code }}</p>
 <p>{{ $product->description }}</p>
 <p><strong>{{ number_format($product->price) }}円（税込）</strong></p>

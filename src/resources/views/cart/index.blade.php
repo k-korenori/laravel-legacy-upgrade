@@ -2,6 +2,13 @@
 
 @section('content')
 <h1>カート</h1>
+@if ($campaign)
+<div class="campaign">
+  🌸 春の青汁キャンペーン実施中！青汁・乳酸菌をお買い上げで、シェイカーをプレゼント
+  <span id="campaign-countdown"></span>
+  @if ($campaignGift)<br><strong>このご注文にはシェイカーが付きます</strong>@endif
+</div>
+@endif
 @if (count($carts) == 0)
   <p>カートに商品がありません。<a href="/">買い物を続ける</a></p>
 @else
@@ -34,4 +41,24 @@
 送料：{{ number_format($shipping) }}円（5,000円以上で送料無料）</p>
 <p><a href="/order/confirm"><button type="button">注文手続きへ</button></a>　<a href="/">買い物を続ける</a></p>
 @endif
+@endsection
+
+@section('script')
+<script>
+// キャンペーン終了までのカウントダウン
+var campaignEnd = new Date('2020/05/31 23:59:59');
+function countdown() {
+    var diff = campaignEnd - new Date();
+    if (diff < 0) {
+        $('#campaign-countdown').hide();
+        return;
+    }
+    var days = Math.floor(diff / 86400000);
+    $('#campaign-countdown').text('（終了まであと' + days + '日）');
+}
+$(function () {
+    countdown();
+    setInterval(countdown, 60000);
+});
+</script>
 @endsection
