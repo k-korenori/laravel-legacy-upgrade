@@ -12,7 +12,9 @@
     <td>{{ $s->product->name }}</td>
     <td>{{ $s->quantity }}</td>
     <td>{{ $s->cycle->name }}</td>
-    <td>{{ $s->delivered_count }}回</td>
+    <td>{{ $s->delivered_count }}回
+      @if (!$s->canceled_at && $s->delivered_count < 3)<br><span style="color:#e0563a;font-size:12px">あと{{ 3 - $s->delivered_count }}回で健康習慣ブックをプレゼント</span>@endif
+    </td>
     <td>@if ($s->canceled_at) - @else {{ $s->next_delivery_date }} @endif</td>
     <td>@if ($s->payment_method == 'card') カード（下4桁 {{ substr($s->card_number, -4) }}）@else 代金引換 @endif</td>
     <td>

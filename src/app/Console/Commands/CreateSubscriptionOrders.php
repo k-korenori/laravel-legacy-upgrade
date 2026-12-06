@@ -103,6 +103,29 @@ class CreateSubscriptionOrders extends Command
             $product->stock = $product->stock - $subscription->quantity;
             $product->save();
 
+            $items = [$item];
+
+            // 2022/04 定期3回目のお届けに健康習慣ブックをプレゼント（担当:山本）
+            if ($subscription->delivered_count + 1 == 3) {
+                $gift = Product::where('code', 'HB-901')->first();
+                if ($gift && $gift->stock > 0) {
+                    $giftItem = new OrderItem();
+                    $giftItem->order_id = $order->id;
+                    $giftItem->product_id = $gift->id;
+                    $giftItem->product_name = '【3回目プレゼント】' . $gift->name;
+                    $giftItem->price = 0;
+                    $giftItem->quantity = 1;
+                    $giftItem->amount = 0;
+                    $giftItem->save();
+                    $items[] = $giftItem;
+
+                    $gift->stock = $gift->stock - 1;
+                    $gift->save();
+                } else {
+                    Log::warning('3回目プレゼントの在庫なし', ['subscription_id' => $subscription->id]);
+                }
+            }
+
             if ($earnPoints > 0) {
                 $user->points = $user->points + $earnPoints;
                 $user->save();
@@ -125,7 +148,7 @@ class CreateSubscriptionOrders extends Command
             $subscription->delivered_count = $subscription->delivered_count + 1;
             $subscription->save();
 
-            Mail::to($user->email)->send(new OrderCompleted($order, [$item], $user));
+            Mail::to($user->email)->send(new OrderCompleted($order, $items, $user));
 
             $this->info('受注 ' . $order->order_no . '（subscription_id=' . $subscription->id . '・' . $subscription->delivered_count . '回目）');
             $created++;
