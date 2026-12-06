@@ -17,7 +17,11 @@
     <option value="normal" @if(($req['type'] ?? '') == 'normal') selected @endif>通常</option>
     <option value="subscription" @if(($req['type'] ?? '') == 'subscription') selected @endif>定期</option>
   </select>
+  <label style="display:inline"><input type="checkbox" name="remote" value="1" @if(($req['remote'] ?? '') == '1') checked @endif> 北海道・沖縄だけ</label>
   <br>注文日 <input type="date" name="date_from" value="{{ $req['date_from'] ?? '' }}"> 〜 <input type="date" name="date_to" value="{{ $req['date_to'] ?? '' }}">
+  <button type="button" class="quick-date" data-range="today">今日</button>
+  <button type="button" class="quick-date" data-range="month">今月</button>
+  <button type="button" class="quick-date" data-range="lastmonth">先月</button>
   <button type="submit">検索</button>
   <a href="/admin/orders/csv?{{ http_build_query($req) }}">この条件で CSV を書き出す</a>
 </form>
@@ -43,4 +47,33 @@
   @endforeach
 </table>
 {{ $orders->appends($req)->links() }}
+@endsection
+
+@section('script')
+<script>
+// 2021/03 日付のクイック選択
+function ymd(d) {
+    var m = ('0' + (d.getMonth() + 1)).slice(-2);
+    var day = ('0' + d.getDate()).slice(-2);
+    return d.getFullYear() + '-' + m + '-' + day;
+}
+$(function () {
+    $('.quick-date').click(function () {
+        var now = new Date();
+        var from, to;
+        if ($(this).data('range') == 'today') {
+            from = now; to = now;
+        } else if ($(this).data('range') == 'month') {
+            from = new Date(now.getFullYear(), now.getMonth(), 1);
+            to = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        } else {
+            from = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+            to = new Date(now.getFullYear(), now.getMonth(), 0);
+        }
+        $('input[name=date_from]').val(ymd(from));
+        $('input[name=date_to]').val(ymd(to));
+        $(this).closest('form').submit();
+    });
+});
+</script>
 @endsection

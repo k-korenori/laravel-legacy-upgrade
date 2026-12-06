@@ -13,7 +13,7 @@
   </tr>
   @endforeach
 </table>
-<p>商品の合計：{{ number_format($subtotal) }}円<br>送料：{{ number_format($shipping) }}円</p>
+<p>商品の合計：{{ number_format($subtotal) }}円<br>送料：<span id="shipping">{{ number_format($shipping) }}</span>円<span id="shipping-note"></span></p>
 
 <form method="post" action="/order/complete">
   @csrf
@@ -37,4 +37,27 @@
 
   <p><button type="submit">注文を確定する</button></p>
 </form>
+@endsection
+
+@section('script')
+<script>
+// 2021/03 お届け先の住所を変えたら送料を出し直す
+var subtotal = {{ $subtotal }};
+$(function () {
+    $('input[name=ship_address]').on('change keyup', function () {
+        var address = $(this).val();
+        var shipping = subtotal >= 5000 ? 0 : 500;
+        var note = '';
+        if (address.indexOf('北海道') == 0) {
+            shipping = 1000;
+            note = '（北海道は別料金）';
+        } else if (address.indexOf('沖縄') == 0) {
+            shipping = 1200;
+            note = '（沖縄は別料金）';
+        }
+        $('#shipping').text(shipping.toLocaleString());
+        $('#shipping-note').text(note);
+    });
+});
+</script>
 @endsection

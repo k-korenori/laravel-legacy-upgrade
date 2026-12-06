@@ -29,6 +29,12 @@ class OrderController extends Controller
             $subtotal += $cart->price * $cart->quantity;
         }
         $shipping = $subtotal >= 5000 ? 0 : 500;
+        // 2021/03 北海道・沖縄は別料金
+        if (strpos($user->address, '北海道') === 0) {
+            $shipping = 1000;
+        } elseif (strpos($user->address, '沖縄県') === 0) {
+            $shipping = 1200;
+        }
 
         return view('order.confirm', [
             'user' => $user,
@@ -73,6 +79,12 @@ class OrderController extends Controller
             $subtotal += $cart->price * $cart->quantity;
         }
         $shipping = $subtotal >= 5000 ? 0 : 500;
+        // 2021/03 北海道・沖縄は別料金（お届け先の住所で判定）
+        if (strpos($request->ship_address, '北海道') === 0) {
+            $shipping = 1000;
+        } elseif (strpos($request->ship_address, '沖縄県') === 0) {
+            $shipping = 1200;
+        }
         $codFee = $request->payment_method == 'cod' ? 330 : 0;
         $total = $subtotal + $shipping + $codFee;
 

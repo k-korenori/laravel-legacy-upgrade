@@ -16,6 +16,7 @@ th { background: #f2f2f2; }
 .search { background: #f7f7f7; padding: 10px; margin-bottom: 12px; }
 .search input, .search select { margin-right: 8px; }
 </style>
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
 </head>
 <body>
 <header>
@@ -41,5 +42,6 @@ th { background: #f2f2f2; }
   @endif
   @yield('content')
 </main>
+@yield('script')
 </body>
 </html>

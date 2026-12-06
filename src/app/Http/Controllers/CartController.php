@@ -20,6 +20,13 @@ class CartController extends Controller
         }
         // 5000円以上で送料無料
         $shipping = $subtotal >= 5000 ? 0 : 500;
+        // 2021/03 北海道・沖縄は別料金（送料無料の対象外）
+        $address = Auth::user()->address;
+        if (strpos($address, '北海道') === 0) {
+            $shipping = 1000;
+        } elseif (strpos($address, '沖縄県') === 0) {
+            $shipping = 1200;
+        }
         if (count($carts) == 0) {
             $shipping = 0;
         }

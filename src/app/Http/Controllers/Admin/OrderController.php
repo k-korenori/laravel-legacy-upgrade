@@ -132,6 +132,13 @@ class OrderController extends Controller
         } elseif ($request->type == 'normal') {
             $query->whereNull('orders.subscription_id');
         }
+        // 2021/03 北海道・沖縄の注文だけ（物流からの依頼）
+        if ($request->remote == '1') {
+            $query->where(function ($q) {
+                $q->where('orders.ship_address', 'like', '北海道%')
+                  ->orWhere('orders.ship_address', 'like', '沖縄県%');
+            });
+        }
         if ($request->date_from != '') {
             $query->where('orders.ordered_at', '>=', $request->date_from . ' 00:00:00');
         }
