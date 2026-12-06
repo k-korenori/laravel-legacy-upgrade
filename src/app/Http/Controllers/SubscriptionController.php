@@ -26,10 +26,15 @@ class SubscriptionController extends Controller
         $cycles = SubscriptionCycle::orderBy('sort')->get();
         $price = floor($product->price * 0.9); // 定期は10%オフ
 
+        // 2021/09 定期の初回はお試し価格
+        $firstPrices = [1 => 1980, 2 => 1980, 3 => 2480];
+        $firstPrice = isset($firstPrices[$product->id]) ? $firstPrices[$product->id] : $price;
+
         return view('subscription.create', [
             'product' => $product,
             'cycles' => $cycles,
             'price' => $price,
+            'firstPrice' => $firstPrice,
             'user' => Auth::user(),
         ]);
     }
@@ -58,8 +63,14 @@ class SubscriptionController extends Controller
 
         // 金額の計算（定期は10%オフ）
         $price = floor($product->price * 0.9);
+        // 2021/09 定期の初回はお試し価格（2回目から10%オフ）
+        $firstPrices = [1 => 1980, 2 => 1980, 3 => 2480];
+        if (isset($firstPrices[$product->id])) {
+            $price = $firstPrices[$product->id];
+        }
         $subtotal = $price * $request->quantity;
-        $shipping = $subtotal >= 5000 ? 0 : 500;
+        // $shipping = $subtotal >= 5000 ? 0 : 500;
+        $shipping = 0; // 2021/09 定期は送料無料
         $codFee = $request->payment_method == 'cod' ? 330 : 0;
         $total = $subtotal + $shipping + $codFee;
         $earnPoints = floor($subtotal * 0.01);
@@ -114,7 +125,7 @@ class SubscriptionController extends Controller
         $item = new OrderItem();
         $item->order_id = $order->id;
         $item->product_id = $product->id;
-        $item->product_name = $product->name . '（定期）';
+        $item->product_name = $product->name . '（定期・初回）';
         $item->price = $price;
         $item->quantity = $request->quantity;
         $item->amount = $subtotal;

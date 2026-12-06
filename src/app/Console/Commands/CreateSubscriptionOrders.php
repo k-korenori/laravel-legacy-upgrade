@@ -55,7 +55,8 @@ class CreateSubscriptionOrders extends Command
             // 金額の計算（定期は10%オフ）
             $price = floor($product->price * 0.9);
             $subtotal = $price * $subscription->quantity;
-            $shipping = $subtotal >= 5000 ? 0 : 500;
+            // $shipping = $subtotal >= 5000 ? 0 : 500;
+            $shipping = 0; // 2021/09 定期は送料無料
             $codFee = $subscription->payment_method == 'cod' ? 330 : 0;
             $total = $subtotal + $shipping + $codFee;
             $earnPoints = floor($subtotal * 0.01);
