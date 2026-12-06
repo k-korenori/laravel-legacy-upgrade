@@ -158,7 +158,8 @@ class SubscriptionController extends Controller
     public function index()
     {
         $subscriptions = Subscription::where('user_id', Auth::id())->orderBy('id', 'desc')->get();
-        return view('subscription.index', ['subscriptions' => $subscriptions]);
+        $cycles = SubscriptionCycle::orderBy('sort')->get();
+        return view('subscription.index', ['subscriptions' => $subscriptions, 'cycles' => $cycles]);
     }
 
     // 次回をスキップ
@@ -189,9 +190,33 @@ class SubscriptionController extends Controller
         if (!$subscription || $subscription->canceled_at) {
             return redirect('/mypage/subscriptions')->with('error', '定期コースが見つかりません');
         }
+        // 2023/02 青汁(1)・乳酸菌(3)の定期は、3回受け取るまで解約できない（お電話で受付）
+        if (($subscription->product_id == 1 || $subscription->product_id == 3) && $subscription->delivered_count < 3) {
+            return redirect('/mypage/subscriptions')->with('error', 'この定期コースは3回目のお届けまで解約できません。お電話（0120-000-000）でご相談ください');
+        }
+
         $subscription->canceled_at = date('Y-m-d H:i:s');
         $subscription->save();
 
         return redirect('/mypage/subscriptions')->with('message', '定期コースを解約しました');
+    }
+
+    // 2023/02 次回お届け日・周期の変更（解約の引き止めのため、マイページで変えられるようにした）
+    public function change(Request $request)
+    {
+        $request->validate([
+            'next_delivery_date' => 'required|date',
+            'cycle_id' => 'required|exists:subscription_cycles,id',
+        ]);
+
+        $subscription = Subscription::where('id', $request->subscription_id)->where('user_id', Auth::id())->first();
+        if (!$subscription || $subscription->canceled_at) {
+            return redirect('/mypage/subscriptions')->with('error', '定期コースが見つかりません');
+        }
+        $subscription->next_delivery_date = $request->next_delivery_date;
+        $subscription->cycle_id = $request->cycle_id;
+        $subscription->save();
+
+        return redirect('/mypage/subscriptions')->with('message', 'お届け日・周期を変更しました（次のお届け：' . $subscription->next_delivery_date . '）');
     }
 }

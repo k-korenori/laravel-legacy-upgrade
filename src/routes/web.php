@@ -22,6 +22,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/mypage/subscriptions', 'SubscriptionController@index');
     Route::post('/mypage/subscriptions/skip', 'SubscriptionController@skip');
     Route::post('/mypage/subscriptions/cancel', 'SubscriptionController@cancel');
+    Route::post('/mypage/subscriptions/change', 'SubscriptionController@change');
     Route::get('/mypage/edit', 'MypageController@edit');
     Route::post('/mypage/edit', 'MypageController@update');
 
