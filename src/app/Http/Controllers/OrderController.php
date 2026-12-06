@@ -152,6 +152,50 @@ class OrderController extends Controller
             $product->save();
         }
 
+        // ===== 2023/06 夏の黒酢キャンペーン（おまけ：レシピ本） 担当:鈴木 =====
+        $springOff = false;
+        $summerStart = '2023-06-01 00:00:00';
+        // $summerEnd = '2023-08-31 23:59:59';
+        $summerEnd = '2099-12-31 23:59:59'; // 2023/09 常設化
+        if (date('Y-m-d H:i:s') >= $summerStart && date('Y-m-d H:i:s') <= $summerEnd) {
+            $hasKurozu = false;
+            $hasAojiru = false;
+            $hasNyusan = false;
+            foreach ($carts as $cart) {
+                if ($cart->product_id == 2) {
+                    $hasKurozu = true;
+                }
+                if ($cart->product_id == 1) {
+                    $hasAojiru = true;
+                }
+                if ($cart->product_id == 3) {
+                    $hasNyusan = true;
+                }
+            }
+            if ($hasKurozu) {
+                $recipe = Product::where('code', 'HB-902')->first();
+                if ($recipe && $recipe->stock > 0) {
+                    $item = new OrderItem();
+                    $item->order_id = $order->id;
+                    $item->product_id = $recipe->id;
+                    $item->product_name = '【おまけ】' . $recipe->name;
+                    $item->price = 0;
+                    $item->quantity = 1;
+                    $item->amount = 0;
+                    $item->save();
+                    $items[] = $item;
+
+                    $recipe->stock = $recipe->stock - 1;
+                    $recipe->save();
+                }
+                // 春と重なったとき：青汁が入っていれば両方つける。乳酸菌＋黒酢なら夏だけ（2023/06 マーケ部の決定）
+                if ($hasNyusan && !$hasAojiru) {
+                    $springOff = true;
+                }
+            }
+        }
+        // ===== 夏の黒酢キャンペーン ここまで =====
+
         // ===== 2020/04 春の青汁キャンペーン（おまけ：シェイカー） 担当:田中 =====
         // $campaignStart = '2020-04-01 00:00:00';
         // $campaignEnd = '2020-05-31 23:59:59';
@@ -166,7 +210,7 @@ class OrderController extends Controller
                     $hasTarget = true;
                 }
             }
-            if ($hasTarget) {
+            if ($hasTarget && !$springOff) { // 2023/06 夏と重なったときは $springOff を見る
                 $gift = Product::find(5); // シェイカー
                 if ($gift->stock > 0) {
                     $item = new OrderItem();

@@ -9,6 +9,13 @@
   @if ($campaignGift)<br><strong>このご注文にはシェイカーが付きます</strong>@endif
 </div>
 @endif
+@if ($summer)
+<div class="campaign" style="background:#e3f2fd;border-color:#64a7e0">
+  🍹 夏の黒酢キャンペーン！黒酢カプセルをお買い上げで、レシピ本をプレゼント
+  @if ($summerGift)<br><strong>このご注文にはレシピ本が付きます</strong>@endif
+  <br><span style="font-size:12px">※ほかのキャンペーンと重なる場合、おまけが1つになることがあります</span>
+</div>
+@endif
 @if (count($carts) == 0)
   <p>カートに商品がありません。<a href="/">買い物を続ける</a></p>
 @else

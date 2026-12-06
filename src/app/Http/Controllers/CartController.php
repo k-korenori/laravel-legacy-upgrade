@@ -43,7 +43,21 @@ class CartController extends Controller
             }
         }
 
+        // 2023/06 夏の黒酢キャンペーン
+        $summer = false;
+        $summerGift = false;
+        if (date('Y-m-d') >= '2023-06-01' && date('Y-m-d') <= '2099-12-31') {
+            $summer = true;
+            foreach ($carts as $cart) {
+                if ($cart->product_id == 2) {
+                    $summerGift = true;
+                }
+            }
+        }
+
         return view('cart.index', [
+            'summer' => $summer,
+            'summerGift' => $summerGift,
             'campaign' => $campaign,
             'campaignGift' => $campaignGift,
             'carts' => $carts,

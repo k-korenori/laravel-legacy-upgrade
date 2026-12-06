@@ -5,6 +5,7 @@
 @section('content')
 <h1>{{ $product->name }}
 @if ($product->id == 1 || $product->id == 3)<span class="badge">春のキャンペーン対象</span>@endif
+@if ($product->id == 2)<span class="badge" style="background:#3a7dc4">夏のキャンペーン対象</span>@endif
 </h1>
 <p>商品コード：{{ $product->code }}</p>
 <p>{{ $product->description }}</p>
