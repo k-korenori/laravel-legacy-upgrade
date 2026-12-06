@@ -9,6 +9,9 @@
 <p>商品コード：{{ $product->code }}</p>
 <p>{{ $product->description }}</p>
 <p><strong>{{ number_format($product->price) }}円（税込）</strong></p>
+@if ($product->id == 4)
+<p style="color:#e0563a">※お試しセットはお一人様1回限りです</p>
+@endif
 
 @if ($product->stock > 0)
 <form method="post" action="/cart/add">
@@ -23,5 +26,25 @@
 @endif
 @else
 <p style="color:#b00">在庫切れです</p>
+@endif
+@endsection
+
+@section('script')
+@if ($product->id == 4)
+<script>
+var trialBought = {{ $trialBought ? 'true' : 'false' }};
+$(function () {
+    if (trialBought) {
+        $('input[name=quantity]').prop('disabled', true);
+    }
+    $('form[action="/cart/add"]').on('submit', function () {
+        if (trialBought) {
+            alert('お試しセットはお一人様1回限りです。本商品をお求めください。');
+            return false;
+        }
+        $('input[name=quantity]').val(1);
+    });
+});
+</script>
 @endif
 @endsection

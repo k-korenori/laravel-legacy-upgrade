@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Product;
 
@@ -41,6 +42,15 @@ class ProductController extends Controller
         if (!$product) {
             abort(404);
         }
-        return view('products.show', ['product' => $product]);
+        // 2020/08 お試しセットを買ったことがあるか（画面で知らせる）
+        $trialBought = false;
+        if ($product->id == 4 && Auth::check()) {
+            $bought = DB::select("select count(*) as cnt from order_items oi inner join orders o on o.id = oi.order_id where o.user_id = " . Auth::id() . " and oi.product_id = 4 and o.status <> 'canceled'");
+            if ($bought[0]->cnt > 0) {
+                $trialBought = true;
+            }
+        }
+
+        return view('products.show', ['product' => $product, 'trialBought' => $trialBought]);
     }
 }

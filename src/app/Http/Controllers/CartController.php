@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Cart;
 use App\Product;
 
@@ -54,6 +55,19 @@ class CartController extends Controller
         $quantity = (int)$request->quantity;
         if ($quantity < 1) {
             $quantity = 1;
+        }
+
+        // 2020/08 お試しセット(4)はお一人様1回まで
+        if ($product->id == 4) {
+            $bought = DB::select("select count(*) as cnt from order_items oi inner join orders o on o.id = oi.order_id where o.user_id = " . Auth::id() . " and oi.product_id = 4 and o.status <> 'canceled'");
+            if ($bought[0]->cnt > 0) {
+                return redirect('/products/4')->with('error', 'お試しセットはお一人様1回限りです');
+            }
+            $quantity = 1;
+            $inCart = Cart::where('user_id', Auth::id())->where('product_id', 4)->first();
+            if ($inCart) {
+                return redirect('/cart')->with('error', 'お試しセットはすでにカートに入っています');
+            }
         }
 
         $cart = Cart::where('user_id', Auth::id())->where('product_id', $product->id)->first();
