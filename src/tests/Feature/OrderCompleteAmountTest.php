@@ -2,65 +2,28 @@
 
 namespace Tests\Feature;
 
-use App\Cart;
-use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\MasterData;
+use Tests\Support\OrderHelpers;
 use Tests\TestCase;
 
 /**
  * 仕様化テスト：注文確定（POST /order/complete）の金額。
  *
  * 「正しいか」ではなく「今こう動いている」を固める。値が変だと思っても、ここでは直さない。
- * ポイントの付与は日付（2倍デー）で変わるので、このファイルでは確かめない（日付を止める準備のあとで足す）。
+ * ポイントの付与は OrderCompletePointTest、おまけは OrderCompleteGiftTest。
  */
 class OrderCompleteAmountTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, OrderHelpers;
 
     protected function setUp(): void
     {
         parent::setUp();
         MasterData::seedProducts();
         Mail::fake();
-    }
-
-    private function makeUser(array $attrs = []): User
-    {
-        return factory(User::class)->create(array_merge([
-            'address' => '東京都渋谷区神宮前1-1-1',
-            'points' => 0,
-        ], $attrs));
-    }
-
-    /** カートに入れる。price はカートの行に入る値（商品マスタの値と別に持っている） */
-    private function putInCart(User $user, int $productId, int $price, int $quantity = 1): void
-    {
-        $cart = new Cart();
-        $cart->user_id = $user->id;
-        $cart->product_id = $productId;
-        $cart->price = $price;
-        $cart->quantity = $quantity;
-        $cart->save();
-    }
-
-    private function complete(User $user, array $input = [])
-    {
-        return $this->actingAs($user)->post('/order/complete', array_merge([
-            'payment_method' => 'card',
-            'card_number' => '4242424242424242',
-            'ship_name' => '日比 花子',
-            'ship_zip' => '150-0001',
-            'ship_address' => '東京都渋谷区神宮前1-1-1',
-            'ship_tel' => '090-0000-0001',
-        ], $input));
-    }
-
-    private function lastOrder()
-    {
-        return DB::table('orders')->orderBy('id', 'desc')->first();
     }
 
     // ===== 送料 =====
