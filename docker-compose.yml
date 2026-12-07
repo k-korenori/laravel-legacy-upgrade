@@ -28,6 +28,7 @@ services:
       - "33060:3306"
     volumes:
       - db-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       # 初回の起動では、外とつながない仮のサーバーが先に立つ。
       # localhost（ソケット）だと仮のサーバーに「準備できた」と言われるので、TCP で確かめる
