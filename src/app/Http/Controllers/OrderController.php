@@ -101,7 +101,7 @@ class OrderController extends Controller
         // 付与ポイント（商品の合計の1%）
         $earnPoints = floor($subtotal * 0.01);
         // 2022/07 ポイント2倍デー（毎月5・15・25日）
-        if (in_array(date('j'), [5, 15, 25])) {
+        if (in_array(now()->format('j'), [5, 15, 25])) {
             $earnPoints = $earnPoints * 2;
         }
 
@@ -115,7 +115,7 @@ class OrderController extends Controller
 
         // 受注の登録
         $order = new Order();
-        $order->order_no = date('YmdHis') . rand(100, 999);
+        $order->order_no = now()->format('YmdHis') . rand(100, 999);
         $order->user_id = $user->id;
         $order->status = 'new';
         $order->payment_method = $request->payment_method;
@@ -130,7 +130,7 @@ class OrderController extends Controller
         $order->ship_address = $request->ship_address;
         $order->ship_tel = $request->ship_tel;
         $order->note = $request->note;
-        $order->ordered_at = date('Y-m-d H:i:s');
+        $order->ordered_at = now()->format('Y-m-d H:i:s');
         $order->save();
 
         $items = [];
@@ -157,7 +157,7 @@ class OrderController extends Controller
         $summerStart = '2023-06-01 00:00:00';
         // $summerEnd = '2023-08-31 23:59:59';
         $summerEnd = '2099-12-31 23:59:59'; // 2023/09 常設化
-        if (date('Y-m-d H:i:s') >= $summerStart && date('Y-m-d H:i:s') <= $summerEnd) {
+        if (now()->format('Y-m-d H:i:s') >= $summerStart && now()->format('Y-m-d H:i:s') <= $summerEnd) {
             $hasKurozu = false;
             $hasAojiru = false;
             $hasNyusan = false;
@@ -201,7 +201,7 @@ class OrderController extends Controller
         // $campaignEnd = '2020-05-31 23:59:59';
         $campaignStart = '2020-04-01 00:00:00';
         $campaignEnd = '2099-12-31 23:59:59'; // 2020/06 好評につき延長（終了日未定）
-        $now = date('Y-m-d H:i:s');
+        $now = now()->format('Y-m-d H:i:s');
         if ($now >= $campaignStart && $now <= $campaignEnd) {
             $hasTarget = false;
             foreach ($carts as $cart) {
