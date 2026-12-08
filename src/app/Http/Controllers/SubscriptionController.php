@@ -75,7 +75,7 @@ class SubscriptionController extends Controller
         $total = $subtotal + $shipping + $codFee;
         $earnPoints = floor($subtotal * 0.01);
         // 2022/07 ポイント2倍デー（定期の申し込みも対象）
-        if (in_array(date('j'), [5, 15, 25])) {
+        if (in_array(now()->format('j'), [5, 15, 25])) {
             $earnPoints = $earnPoints * 2;
         }
 
@@ -108,7 +108,7 @@ class SubscriptionController extends Controller
 
         // 初回の受注
         $order = new Order();
-        $order->order_no = date('YmdHis') . rand(100, 999);
+        $order->order_no = now()->format('YmdHis') . rand(100, 999);
         $order->user_id = $user->id;
         $order->subscription_id = $subscription->id;
         $order->status = 'new';
@@ -123,7 +123,7 @@ class SubscriptionController extends Controller
         $order->ship_zip = $user->zip;
         $order->ship_address = $user->address;
         $order->ship_tel = $user->tel;
-        $order->ordered_at = date('Y-m-d H:i:s');
+        $order->ordered_at = now()->format('Y-m-d H:i:s');
         $order->save();
 
         $item = new OrderItem();
@@ -195,7 +195,7 @@ class SubscriptionController extends Controller
             return redirect('/mypage/subscriptions')->with('error', 'この定期コースは3回目のお届けまで解約できません。お電話（0120-000-000）でご相談ください');
         }
 
-        $subscription->canceled_at = date('Y-m-d H:i:s');
+        $subscription->canceled_at = now()->format('Y-m-d H:i:s');
         $subscription->save();
 
         return redirect('/mypage/subscriptions')->with('message', '定期コースを解約しました');

@@ -25,7 +25,7 @@ class CreateSubscriptionOrders extends Command
     public function handle()
     {
         // お届け日の5日前に受注を作る
-        $targetDate = date('Y-m-d', strtotime('+5 days'));
+        $targetDate = now()->addDays(5)->format('Y-m-d');
 
         $rows = DB::select("select * from subscriptions where canceled_at is null and next_delivery_date <= '" . $targetDate . "' order by id");
         $this->info('対象：' . count($rows) . '件（お届け日 ' . $targetDate . ' まで）');
@@ -72,7 +72,7 @@ class CreateSubscriptionOrders extends Command
             }
 
             $order = new Order();
-            $order->order_no = date('YmdHis') . rand(100, 999);
+            $order->order_no = now()->format('YmdHis') . rand(100, 999);
             $order->user_id = $user->id;
             $order->subscription_id = $subscription->id;
             $order->status = 'new';
@@ -88,7 +88,7 @@ class CreateSubscriptionOrders extends Command
             $order->ship_address = $user->address;
             $order->ship_tel = $user->tel;
             $order->delivery_date = $subscription->next_delivery_date;
-            $order->ordered_at = date('Y-m-d H:i:s');
+            $order->ordered_at = now()->format('Y-m-d H:i:s');
             $order->save();
 
             $item = new OrderItem();
