@@ -1,0 +1,9 @@
+includes:
+    - ./vendor/nunomaduro/larastan/extension.neon
+
+parameters:
+    # 見る場所：アプリのコードだけ（テスト・vendor は見ない）
+    paths:
+        - app
+    # 厳しさ 0〜9。レガシーなので 0 から1つずつ上げる
+    level: 0
