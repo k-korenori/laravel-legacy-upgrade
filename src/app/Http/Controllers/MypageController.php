@@ -24,7 +24,7 @@ class MypageController extends Controller
     // 注文の詳細
     public function order($id)
     {
-        $order = Order::find($id);
+        $order = Order::where('user_id', Auth::id())->find($id); // 自分の注文だけ。他人の注文も「無い」と同じ 404
         if (!$order) {
             abort(404);
         }

@@ -165,7 +165,7 @@ class SubscriptionController extends Controller
     // 次回をスキップ
     public function skip(Request $request)
     {
-        $subscription = Subscription::find($request->subscription_id);
+        $subscription = Subscription::where('id', $request->subscription_id)->where('user_id', Auth::id())->first();
         if (!$subscription || $subscription->canceled_at) {
             return redirect('/mypage/subscriptions')->with('error', '定期コースが見つかりません');
         }
