@@ -13,8 +13,11 @@ trait OrderHelpers
 {
     private function makeUser(array $attrs = []): User
     {
+        // ファクトリーは Laravel の初期のまま（後から足したプロフィールの列がない）ので、会員登録で必ず入る値をここで足す
         return factory(User::class)->create(array_merge([
+            'zip' => '150-0001',
             'address' => '東京都渋谷区神宮前1-1-1',
+            'tel' => '090-0000-0001',
             'points' => 0,
         ], $attrs));
     }
