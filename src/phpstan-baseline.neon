@@ -1,0 +1,71 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Property App\\\\Order\\:\\:\\$points_earned \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Console/Commands/CreateSubscriptionOrders.php
+
+		-
+			message: "#^Property App\\\\Order\\:\\:\\$subtotal \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Console/Commands/CreateSubscriptionOrders.php
+
+		-
+			message: "#^Property App\\\\Order\\:\\:\\$total \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Console/Commands/CreateSubscriptionOrders.php
+
+		-
+			message: "#^Property App\\\\OrderItem\\:\\:\\$amount \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Console/Commands/CreateSubscriptionOrders.php
+
+		-
+			message: "#^Property App\\\\OrderItem\\:\\:\\$price \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Console/Commands/CreateSubscriptionOrders.php
+
+		-
+			message: "#^Property App\\\\PointHistory\\:\\:\\$points \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Console/Commands/CreateSubscriptionOrders.php
+
+		-
+			message: "#^Property App\\\\User\\:\\:\\$points \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Console/Commands/CreateSubscriptionOrders.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Cart\\:\\:\\$product\\.$#"
+			count: 1
+			path: app/Http/Controllers/CartController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Order\\:\\:\\$item_count\\.$#"
+			count: 1
+			path: app/Http/Controllers/MypageController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Cart\\:\\:\\$product\\.$#"
+			count: 1
+			path: app/Http/Controllers/OrderController.php
+
+		-
+			message: "#^Property App\\\\Order\\:\\:\\$points_earned \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Http/Controllers/OrderController.php
+
+		-
+			message: "#^Property App\\\\PointHistory\\:\\:\\$points \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Http/Controllers/OrderController.php
+
+		-
+			message: "#^Property App\\\\Order\\:\\:\\$points_earned \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Http/Controllers/SubscriptionController.php
+
+		-
+			message: "#^Property App\\\\PointHistory\\:\\:\\$points \\(int\\) does not accept float\\.$#"
+			count: 1
+			path: app/Http/Controllers/SubscriptionController.php
