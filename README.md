@@ -1,8 +1,10 @@
 # laravel-legacy-upgrade
 
+[![CI](https://github.com/k-korenori/laravel-legacy-upgrade/actions/workflows/ci.yml/badge.svg)](https://github.com/k-korenori/laravel-legacy-upgrade/actions/workflows/ci.yml)
+
 架空の定期通販「ひびストア」を、**PHP 7.4／Laravel 6 のレガシー**として作り、テストで守りながら AI で最新まで段階的に上げ、コンテナにして AWS に載せるまでの記録。
 
-> 作業中（段1：レガシーの再現）。
+> 作業中（段2：テストと CI）。テスト 76本・Larastan レベル 5・composer audit を、push のたびに GitHub Actions で回している。
 
 ## 動かし方
 
