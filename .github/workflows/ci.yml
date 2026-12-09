@@ -1,0 +1,54 @@
+# push とプルリクエストのたびに、手元と同じ docker compose の環境で
+# テスト（PHPUnit）・静的解析（Larastan）・部品の脆弱性の検査（composer audit）を回す
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # 取り出したファイルの持ち主は GitHub のマシンの利用者（uid 1001）。
+      # コンテナの中の app（uid 1000）が vendor や storage に書けるよう、持ち主を合わせる
+      - name: ファイルの持ち主をコンテナの利用者に合わせる
+        run: sudo chown -R 1000:1000 src
+
+      # db が healthy になるまで待つ（--wait）。テスト用の DB（hibi_test）は docker/mysql/init で作られる
+      - name: コンテナを起動する
+        run: docker compose up -d --build --wait
+
+      - name: 部品を入れる
+        run: docker compose exec -T app composer install --no-interaction --prefer-dist --no-progress
+
+      - name: .env を用意する
+        run: |
+          docker compose exec -T app cp .env.example .env
+          docker compose exec -T app sed -i \
+            -e 's/^DB_HOST=.*/DB_HOST=db/' \
+            -e 's/^DB_DATABASE=.*/DB_DATABASE=hibi/' \
+            -e 's/^DB_USERNAME=.*/DB_USERNAME=hibi/' \
+            -e 's/^DB_PASSWORD=.*/DB_PASSWORD=secret/' .env
+          docker compose exec -T app php artisan key:generate
+
+      - name: テスト（PHPUnit）
+        run: docker compose exec -T app vendor/bin/phpunit --testdox
+
+      - name: 静的解析（Larastan レベル 5・ベースラインあり）
+        run: docker compose exec -T app vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      # 既知の 53件は composer.json の config.policy.advisories.ignore-id に理由つきで記録（段3で消す）。
+      # 新しく見つかった脆弱性だけ赤になる。無視している件数は毎回ここに表示される
+      - name: 部品の脆弱性（composer audit）
+        run: docker compose exec -T app composer audit
+
+      - name: 失敗したときのログ
+        if: failure()
+        run: |
+          docker compose logs --tail=100
+          docker compose exec -T app sh -c 'tail -n 100 storage/logs/*.log' || true
