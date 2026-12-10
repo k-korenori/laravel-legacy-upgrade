@@ -42,7 +42,7 @@ jobs:
       - name: 静的解析（Larastan レベル 5・ベースラインあり）
         run: docker compose exec -T app vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 
-      # 既知の 53件は composer.json の config.policy.advisories.ignore-id に理由つきで記録（段3で消す）。
+      # 既知の脆弱性は composer.json の config.policy.advisories.ignore-id に理由つきで記録（段3で消す）。
       # 新しく見つかった脆弱性だけ赤になる。無視している件数は毎回ここに表示される
       - name: 部品の脆弱性（composer audit）
         run: docker compose exec -T app composer audit
