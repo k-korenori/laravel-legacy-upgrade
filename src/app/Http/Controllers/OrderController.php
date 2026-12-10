@@ -78,7 +78,7 @@ class OrderController extends Controller
         foreach ($carts as $cart) {
             $subtotal += $cart->price * $cart->quantity;
         }
-        $shipping = $subtotal > 5000 ? 0 : 500;
+        $shipping = $subtotal >= 5000 ? 0 : 500;
         // 2021/03 北海道・沖縄は別料金（お届け先の住所で判定）
         if (strpos($request->ship_address, '北海道') === 0) {
             $shipping = 1000;
