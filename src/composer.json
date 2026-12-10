@@ -80,7 +80,9 @@
                     "PKSA-2vy6-qchn-f13r": "symfony/routing ?: CVE-2026-133754: UrlGenerator Lets Host Placeholder Values Send Genera｜Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-09 記録）",
                     "PKSA-y8c5-1b7f-r1gj": "symfony/routing medium: CVE-2026-118516: Host Placeholders Can Match the Start of the Path in ｜Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-09 記録）",
                     "PKSA-bf7t-jnpz-492k": "symfony/routing medium: CVE-2026-48784: UrlGenerator Dot-Segment Encoding Skips Every Other Ch｜Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-09 記録）",
-                    "PKSA-yc7t-91v9-99xs": "symfony/routing medium: CVE-2026-45065: UrlGenerator Route-Requirement Bypass via Unanchored R｜Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-09 記録）"
+                    "PKSA-yc7t-91v9-99xs": "symfony/routing medium: CVE-2026-45065: UrlGenerator Route-Requirement Bypass via Unanchored R｜Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-09 記録）",
+                    "PKSA-f7y1-63y2-26n7": "nesbot/carbon medium: isoFormat() / translatedFormat() が長い書式の文字列で遅くなる｜ひびストアでは該当の機能を使っていない（2026-12-10 に検索で確認）。修正版 3.15.2 は PHP 8.1 以上が必要で、Laravel 6 では使えない。段3で版を上げて消す（2026-12-10 記録）",
+                    "PKSA-4m8w-st5d-6d84": "nesbot/carbon medium: CarbonInterval::fromString() が長い文字列で遅くなる｜ひびストアでは該当の機能を使っていない（2026-12-10 に検索で確認）。修正版 3.15.2 は PHP 8.1 以上が必要で、Laravel 6 では使えない。段3で版を上げて消す（2026-12-10 記録）"
                 }
             }
         },
