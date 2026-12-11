@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # 取り出したファイルの持ち主は GitHub のマシンの利用者（uid 1001）。
       # コンテナの中の app（uid 1000）が vendor や storage に書けるよう、持ち主を合わせる
