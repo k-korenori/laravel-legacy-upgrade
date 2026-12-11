@@ -1,0 +1,28 @@
+# 部品の脆弱性の検査（composer audit）。push・プルリクエストのたびと、毎日1回回す。
+# 脆弱性のリストは、コードを変えない日にも増える。
+# CI（ci.yml）と分けて、「自分の変更で壊れた赤」と「部品に脆弱性が見つかった赤」を見分けられるようにする
+name: Audit
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 21 * * *' # 時刻は UTC。日本時間の毎朝 6:17（混むと遅れることがある）
+  workflow_dispatch: # 画面から手でも動かせる
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # 既知の脆弱性は composer.json の config.policy.advisories.ignore-id に理由つきで記録（段3で消す）。
+      # 新しく見つかった脆弱性だけ赤になる。無視している件数は毎回ここに表示される。
+      # composer.lock を調べるだけなので、DB の起動（--no-deps）も部品を入れる手順も要らない
+      - name: 部品の脆弱性（composer audit）
+        run: docker compose run --rm --no-deps -T app composer audit --locked
