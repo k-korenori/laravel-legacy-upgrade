@@ -82,7 +82,17 @@
                     "PKSA-bf7t-jnpz-492k": "symfony/routing medium: CVE-2026-48784: UrlGenerator Dot-Segment Encoding Skips Every Other Ch｜Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-09 記録）",
                     "PKSA-yc7t-91v9-99xs": "symfony/routing medium: CVE-2026-45065: UrlGenerator Route-Requirement Bypass via Unanchored R｜Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-09 記録）",
                     "PKSA-f7y1-63y2-26n7": "nesbot/carbon medium: isoFormat() / translatedFormat() が長い書式の文字列で遅くなる｜ひびストアでは該当の機能を使っていない（2026-12-10 に検索で確認）。修正版 3.15.2 は PHP 8.1 以上が必要で、Laravel 6 では使えない。段3で版を上げて消す（2026-12-10 記録）",
-                    "PKSA-4m8w-st5d-6d84": "nesbot/carbon medium: CarbonInterval::fromString() が長い文字列で遅くなる｜ひびストアでは該当の機能を使っていない（2026-12-10 に検索で確認）。修正版 3.15.2 は PHP 8.1 以上が必要で、Laravel 6 では使えない。段3で版を上げて消す（2026-12-10 記録）"
+                    "PKSA-4m8w-st5d-6d84": "nesbot/carbon medium: CarbonInterval::fromString() が長い文字列で遅くなる｜ひびストアでは該当の機能を使っていない（2026-12-10 に検索で確認）。修正版 3.15.2 は PHP 8.1 以上が必要で、Laravel 6 では使えない。段3で版を上げて消す（2026-12-10 記録）",
+                    "PKSA-t3j2-z489-s8s7": "laravel/framework medium: whereRelation()・wherePivot()・whereNot() の2引数の形で演算子を差し込める｜ひびストアでは使っていない。Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-11 記録）",
+                    "PKSA-3hwq-8887-7jyg": "laravel/framework medium: TrustProxies が不正な X-Forwarded-Prefix を受け入れる｜信頼するプロキシを設定していないので影響しない。Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-11 記録）",
+                    "PKSA-wc5q-4dzj-9kcd": "laravel/framework medium: X-Forwarded-Prefix から URL を差し込める｜信頼するプロキシを設定していないので影響しない。Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-11 記録）",
+                    "PKSA-xdzw-wz88-g4fr": "laravel/framework medium: X-Forwarded-Prefix から Vite のタグに HTML を差し込める｜信頼するプロキシを設定していないので影響しない（Vite も使っていない）。Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-11 記録）",
+                    "PKSA-5dj2-fd25-jhbd": "laravel/framework medium: ワイルドカードの入力チェックのエラー文でメモリを使い切る｜ひびストアではワイルドカードの検査を使っていない。Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-11 記録）",
+                    "PKSA-h3t8-9js4-fnmt": "laravel/framework medium: enforceSameOrigin() のリダイレクトの検査を抜けられる｜Laravel 6 にはこの機能がない。Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-11 記録）",
+                    "PKSA-8xww-thk8-8pd2": "laravel/framework medium: distinct の検査を不正な UTF-8 のキーで抜けられる｜ひびストアでは distinct の検査を使っていない。Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-11 記録）",
+                    "PKSA-72qz-99bg-gc1h": "laravel/framework medium: distinct の検査で処理が重くなる｜ひびストアでは distinct の検査を使っていない。Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-11 記録）",
+                    "PKSA-9k58-88tz-n56v": "laravel/framework medium: distinct の検査を空のキーで抜けられる｜ひびストアでは distinct の検査を使っていない。Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-11 記録）",
+                    "PKSA-2bmm-q557-5vc9": "league/commonmark medium: 正規表現の処理が重くなる｜Markdown のメールを使っていない。Laravel 6 のままでは直せない。段3で版を上げて消す（2026-12-11 記録）"
                 }
             }
         },
