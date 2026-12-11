@@ -1,0 +1,11 @@
+# Dependabot の「版の更新」：新しい版が出たら、上げる PR を自動で作る
+#
+# 今は CI の部品（github-actions）だけ。
+# composer・npm・docker は、段3で Laravel 6 → 13／PHP 7.4 → 8.3 以上へ手で1段ずつ上げるので、終わってから足す。
+# （脆弱性の「アラート」は別の機能で、すべての部品について今も届いている）
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /   # / と書くと .github/workflows を見る
+    schedule:
+      interval: weekly
